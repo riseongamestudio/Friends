@@ -1,0 +1,18 @@
+name: Generator source parity
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  analyzer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.321
+      - shell: pwsh
+        run: ./tools/build-analyzer.ps1 -Check
+      - shell: pwsh
+        run: |
+          dotnet restore Generator~/Tests/AnalyzerChecks.csproj --locked-mode
+          dotnet run --project Generator~/Tests/AnalyzerChecks.csproj --configuration Release --no-restore

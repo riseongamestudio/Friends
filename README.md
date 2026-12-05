@@ -40,7 +40,7 @@ Người tích hợp thêm các registry vào `Packages/manifest.json`; scope c�
 ```
 <!-- /riseon:self-install -->
 
-Người phát triển dùng `file:D:/Unity/Projects/Friends` cho checkout local. Người cài qua Git dùng `https://github.com/riseongamestudio/Friends.git`. Người phát hành xác nhận version Friends đã được registry phục vụ trước khi người tích hợp dùng ví dụ version.
+Người phát triển dùng `file:D:/Unity/Projects/Friends` cho checkout local. Người cài qua Git dùng `https://github.com/riseongamestudio/Friends.git`. Người tích hợp dùng version Friends đã phát hành trong ví dụ trên.
 
 ## Tổng quan
 
@@ -83,7 +83,7 @@ if (page.Succeeded) {
 subscription.Dispose();
 ```
 
-Người nâng cấp đổi kiểu phần tử `FriendPage.Players` từ `AuthPlayer` sang `FriendPlayer`; đây là thay đổi API cần phát hành major. Game vẫn gọi `player.LoadPhotoAsync(token)` để nhận `RiseOn.Auth.Result<AuthPhoto>`. Friends kiểm lease sau khi toàn bộ lời gọi Auth hoàn tất: reload, thay đổi quyền, request consent, resume Android, đổi/mất session, shutdown hoặc hết hạn đều chặn Success cũ, kể cả ảnh null. Lỗi native giữ nguyên instance/domain/code; hủy một waiter không hủy native hay waiter khác.
+Người nâng cấp đổi kiểu phần tử `FriendPage.Players` từ `AuthPlayer` sang `FriendPlayer`; bản phát hành đầu tiên dùng API FriendPlayer này. Game vẫn gọi `player.LoadPhotoAsync(token)` để nhận `RiseOn.Auth.Result<AuthPhoto>`. Friends kiểm lease sau khi toàn bộ lời gọi Auth hoàn tất: reload, thay đổi quyền, request consent, resume Android, đổi/mất session, shutdown hoặc hết hạn đều chặn Success cũ, kể cả ảnh null. Lỗi native giữ nguyên instance/domain/code; hủy một waiter không hủy native hay waiter khác.
 
 Game truyền `player.Identity` vào `FriendsSdk.ShowAddFriendAsync` hoặc API dịch vụ nhận `AuthPlayer`; ID/platform/generation/tên được giữ nguyên. `Identity` chỉ làm target và từ chối tải ảnh bằng lỗi `InvalidPlayer` có hướng dẫn. Game tải ảnh bạn qua `FriendPlayer.LoadPhotoAsync`, không gọi `Identity.LoadPhotoAsync`. Người tích hợp vẫn bỏ kết quả đã nhận nếu view/query bị invalidated trước lúc dùng; pack không thu hồi các bản sao game đã giữ.
 
@@ -102,7 +102,7 @@ Lập trình viên xử lý warning **ROFR001** bằng API FriendsSdk tương �
 | [Runtime/State](Runtime/State/README.md) | Main thread, sticky state, invalidation và lỗi |
 | [Runtime/Platforms](Runtime/Platforms/README.md) | Native buffers/consent/UI và ownership ảnh |
 | [Editor](Editor/README.md) | Preview/Apply, build validation, simulation |
-| [Generator~](Generator~/README.md) | Source/build/check analyzer |
+| [Generator~](https://github.com/riseongamestudio/Friends/blob/v1.0.0/Generator~/README.md) | Source/build/check analyzer |
 | Tests/Editor, Tests/PlayMode | Người kiểm chạy Unity Test Runner với package testable |
 
 Người nghiệm thu phân biệt tests Editor/compile với runtime native. Nhánh SignedIn, consent/revoke, ảnh, phân trang thực, compare/search/Messages cần tài khoản test/console/provisioning đúng game và thiết bị iOS thật; simulator không thay thế kiểm đó.

@@ -4,6 +4,8 @@ Người tích hợp và người bảo trì đọc thay đổi theo [Keep a Cha
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-05
+
 ### Added
 
 - Game dùng FriendsSdk để đọc danh sách, xin quyền đọc và mở UI kết bạn nền tảng qua session Auth 1.0.0.
@@ -14,7 +16,7 @@ Người tích hợp và người bảo trì đọc thay đổi theo [Keep a Cha
 
 ### Changed
 
-- Game nhận `IReadOnlyList<FriendPlayer>` trong `FriendPage.Players`; `FriendPlayer.Identity` cung cấp `AuthPlayer` cho target dịch vụ. Đây là thay đổi API cần major khi phát hành.
+- Game nhận `IReadOnlyList<FriendPlayer>` trong `FriendPage.Players`; `FriendPlayer.Identity` cung cấp `AuthPlayer` cho target dịch vụ. Bản phát hành đầu tiên công khai API FriendPlayer.
 
 ### Fixed
 
@@ -26,6 +28,6 @@ Người tích hợp và người bảo trì đọc thay đổi theo [Keep a Cha
 
 ### Migration
 
-- Người nâng cấp đổi khai báo phần tử `AuthPlayer` lấy từ trang sang `FriendPlayer`, giữ `player.LoadPhotoAsync(token)` và truyền `player.Identity` khi API khác cần `AuthPlayer`. `Identity.LoadPhotoAsync` trả `InvalidPlayer` có hướng dẫn; không có alias/shim/implicit conversion. Người phát hành chọn major mới; package.json vẫn giữ version theo quy trình phát hành.
+- Người nâng cấp đổi khai báo phần tử `AuthPlayer` lấy từ trang sang `FriendPlayer`, giữ `player.LoadPhotoAsync(token)` và truyền `player.Identity` khi API khác cần `AuthPlayer`. `Identity.LoadPhotoAsync` trả `InvalidPlayer` có hướng dẫn; không có alias/shim/implicit conversion. Bản phát hành đầu tiên dùng API FriendPlayer; không có bản AuthPlayer cũ trên registry.
 
 - Người tích hợp mới thêm AuthSdk.Boot rồi FriendsSdk.Boot, đăng ký invalidation và xóa mọi bản sao/ảnh/derived data khi version invalidation đổi. Người tích hợp cài Apple SDK xác thực trên macOS theo Auth và chuẩn bị lý do iOS trước build.
