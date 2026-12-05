@@ -1,0 +1,16 @@
+{
+  "name": "RiseOn.Friends.PlayTests",
+  "rootNamespace": "RiseOn.Friends.PlayTests",
+  "references": [
+    "RiseOn.Friends",
+    "RiseOn.Auth"
+  ],
+  "includePlatforms": [],
+  "defineConstraints": [
+    "ODIN_INSPECTOR",
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

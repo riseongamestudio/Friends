@@ -1,0 +1,13 @@
+{
+  "name": "RiseOn.Friends",
+  "rootNamespace": "RiseOn.Friends",
+  "references": [
+    "RiseOn.Auth",
+    "RiseOn.Bootstrapper"
+  ],
+  "includePlatforms": [],
+  "defineConstraints": [
+    "ODIN_INSPECTOR"
+  ],
+  "autoReferenced": true
+}

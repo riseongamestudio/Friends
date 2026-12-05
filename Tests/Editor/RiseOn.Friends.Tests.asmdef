@@ -1,0 +1,19 @@
+{
+  "name": "RiseOn.Friends.Tests",
+  "rootNamespace": "RiseOn.Friends.Tests",
+  "references": [
+    "RiseOn.Friends",
+    "RiseOn.Friends.Editor",
+    "RiseOn.Auth"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR",
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
