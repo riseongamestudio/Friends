@@ -15,7 +15,7 @@ namespace RiseOn.Friends {
         public override void Declare(BootDeclaration declaration) { declaration.Requires(AuthSdk.Boot); declaration.Stages<FriendsStage>(); }
         public override Task<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
             if (token.IsCancellationRequested) return Task.FromResult(BootResult.Canceled("Friends boot canceled"));
-            try { context?.Begin(FriendsStage.Prepare); context?.Indeterminate(); FriendsSdk.Initialize(); return Task.FromResult(BootResult.Succeeded("Friends adapter ready")); }
+            try { context?.Begin(FriendsStage.Prepare); context?.Indeterminate(); FriendsSdk.Initialize(); if (AuthSdk.State.Platform is AuthPlatform.Unsupported) return Task.FromResult(BootResult.NotApplicable("Friends supports Android and iOS only", postcondition: true)); return Task.FromResult(BootResult.Succeeded("Friends adapter ready")); }
             catch (Exception error) { return Task.FromResult(BootResult.Failed(new BootFailure("RiseOn.Friends", "Configuration", "Boot", "Friends setup failed", error.Message, Array.Empty<BootAction>()))); }
         }
     }

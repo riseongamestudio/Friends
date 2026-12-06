@@ -28,11 +28,11 @@ namespace RiseOn.Friends {
             return result;
         }
         internal static Task<T> Run<T>(Func<Task<T>> action) { return Call(action); }
-        internal static async Task<Result<T>> Wait<T>(Task<Result<T>> task, CancellationToken token, AuthPlatform platform, string operation) {
+        internal static async Task<FriendsResult<T>> Wait<T>(Task<FriendsResult<T>> task, CancellationToken token, AuthPlatform platform, string operation) {
             if (!token.CanBeCanceled) return await task;
             var canceled = new TaskCompletionSource<bool>();
             using (token.Register(() => Post(() => canceled.TrySetResult(true)))) {
-                if (await Task.WhenAny(task, canceled.Task) != task) return new Result<T>(new FriendsError(FriendsCode.Canceled, operation, platform, "Only this waiter was canceled."));
+                if (await Task.WhenAny(task, canceled.Task) != task) return new FriendsResult<T>(new FriendsError(FriendsCode.Canceled, operation, platform, "Only this waiter was canceled."));
                 return await task;
             }
         }

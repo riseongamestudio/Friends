@@ -60,14 +60,14 @@ namespace RiseOn.Friends.Tests {
         [Test] public async Task CalendarExpiryInvalidatesBeforeFailedRefresh() {
             var first = await session.Load(1, null, false); var invalidation = session.State.InvalidationVersion;
             now = now.Date.AddDays(30); native.error = new(FriendsCode.Unavailable, "LoadFriends", AuthPlatform.Android, "Offline", "PGS", "26504");
-            var result = await session.Load(1, null, false); Assert.That(result.Error.NativeCode, Is.EqualTo("26504")); Assert.That(session.State.InvalidationVersion, Is.GreaterThan(invalidation));
+            var result = await session.Load(1, null, false); Assert.That(result.Error.VendorCode, Is.EqualTo("26504")); Assert.That(session.State.InvalidationVersion, Is.GreaterThan(invalidation));
             Assert.That(native.forced, Is.True); Assert.That((await session.Load(1, first.Value.Next, false)).Error.Code, Is.EqualTo(FriendsCode.StaleCursor));
         }
         [Test] public async Task CachedReloadDoesNotExtendCalendarDeadline() {
             await session.Load(1, null, false); now = now.AddDays(29); native.fresh = false; Assert.That((await session.Load(1, null, false)).Succeeded, Is.True);
             now = now.Date.AddDays(1); var result = await session.Load(1, null, false); Assert.That(result.Succeeded, Is.False); Assert.That(native.forced, Is.True);
         }
-        [Test] public async Task NetworkErrorDoesNotBecomeDenied() { await session.Load(1, null, false); native.checkError = new(FriendsCode.Unavailable, "CheckAccess", AuthPlatform.Android, "Offline", "Network", "7"); await session.Resume(); Assert.That(session.State.Access, Is.EqualTo(FriendsAccess.Granted)); Assert.That(session.State.Error.Domain, Is.EqualTo("Network")); }
+        [Test] public async Task NetworkErrorDoesNotBecomeDenied() { await session.Load(1, null, false); native.checkError = new(FriendsCode.Unavailable, "CheckAccess", AuthPlatform.Android, "Offline", "Network", "7"); await session.Resume(); Assert.That(session.State.Access, Is.EqualTo(FriendsAccess.Granted)); Assert.That(session.State.Error.VendorDomain, Is.EqualTo("Network")); }
         [Test] public async Task AddFriendDoesNotRequestListConsent() { native.access = FriendsAccess.Denied; var result = await session.Show(null); Assert.That(result.Succeeded, Is.True); Assert.That(native.prompts, Is.Zero); Assert.That(native.checks, Is.Zero); Assert.That(native.search, Is.True); }
         [Test] public async Task AndroidTargetIsPassedThrough() { var target = AuthPlayer.FromPlatformId(AuthPlatform.Android, "opaque", 42); await session.Show(target); Assert.That(native.target, Is.SameAs(target)); }
         [Test] public async Task OtherPlatformTargetIsInvalid() { var result = await session.Show(AuthPlayer.FromPlatformId(AuthPlatform.IOS, "opaque", 42)); Assert.That(result.Error.Code, Is.EqualTo(FriendsCode.InvalidPlayer)); Assert.That(native.calls, Is.Zero); }
@@ -118,12 +118,12 @@ namespace RiseOn.Friends.Tests {
             internal bool hidden, search, forced, fresh = true;
             internal AuthPlayer target;
             internal FriendsError error, checkError;
-            internal TaskCompletionSource<Result<NativePage>> pending;
-            public Task<Result<FriendsAccess>> CheckAccess(bool resume = false) { calls++; checks++; return Task.FromResult(checkError == null ? new Result<FriendsAccess>(access) : new Result<FriendsAccess>(checkError)); }
-            public Task<Result<FriendsAccess>> RequestAccess() { calls++; prompts++; access = FriendsAccess.Granted; return Task.FromResult(new Result<FriendsAccess>(access)); }
-            internal Result<NativePage> Page() { var data = new FriendRecord[rows]; for (var i = 0; i < rows; i++) data[i] = new FriendRecord { id = "native-" + i, name = hidden ? null : "Friend " + i }; return error != null ? new(error) : new(new NativePage { players = data, fresh = fresh }); }
-            public Task<Result<NativePage>> Load(int count, bool first, bool force) { calls++; loads++; this.count = count; forced = force; return pending?.Task ?? Task.FromResult(Page()); }
-            public Task<Result<FriendPresentation>> Show(AuthPlayer target) { calls++; this.target = target; search = target == null; return Task.FromResult(new Result<FriendPresentation>(FriendPresentation.Closed)); }
+            internal TaskCompletionSource<FriendsResult<NativePage>> pending;
+            public Task<FriendsResult<FriendsAccess>> CheckAccess(bool resume = false) { calls++; checks++; return Task.FromResult(checkError == null ? new FriendsResult<FriendsAccess>(access) : new FriendsResult<FriendsAccess>(checkError)); }
+            public Task<FriendsResult<FriendsAccess>> RequestAccess() { calls++; prompts++; access = FriendsAccess.Granted; return Task.FromResult(new FriendsResult<FriendsAccess>(access)); }
+            internal FriendsResult<NativePage> Page() { var data = new FriendRecord[rows]; for (var i = 0; i < rows; i++) data[i] = new FriendRecord { id = "native-" + i, name = hidden ? null : "Friend " + i }; return error != null ? new(error) : new(new NativePage { players = data, fresh = fresh }); }
+            public Task<FriendsResult<NativePage>> Load(int count, bool first, bool force) { calls++; loads++; this.count = count; forced = force; return pending?.Task ?? Task.FromResult(Page()); }
+            public Task<FriendsResult<FriendPresentation>> Show(AuthPlayer target) { calls++; this.target = target; search = target == null; return Task.FromResult(new FriendsResult<FriendPresentation>(FriendPresentation.Closed)); }
             public void Invalidate() { }
             public void Dispose() { }
         }

@@ -30,7 +30,7 @@ namespace RiseOn.Friends {
                 RuntimePlatform.Android => new AndroidFriends(),
                 RuntimePlatform.IPhonePlayer => CreateIOS(),
                 RuntimePlatform.WindowsEditor or RuntimePlatform.OSXEditor or RuntimePlatform.LinuxEditor => editorPlatform?.Invoke() ?? throw new InvalidOperationException("Select a Friends Editor simulation profile."),
-                _ => new UnsupportedPlatform() as IFriendsPlatform
+                _ => Unsupported()
             };
             session = new FriendsSession(adapter, async generation => {
                 var result = await AuthSdk.ValidateSessionAsync(generation);
@@ -41,6 +41,7 @@ namespace RiseOn.Friends {
             var owner = new GameObject("RiseOn Friends"); UnityEngine.Object.DontDestroyOnLoad(owner); host = owner.AddComponent<FriendsHost>();
             if (Application.isEditor) editorStarted?.Invoke();
 
+            static IFriendsPlatform Unsupported() { UnityEngine.Debug.LogError("RiseOn Friends: this platform is unsupported; only Android and iOS have native friends."); return new UnsupportedPlatform(); }
             static IFriendsPlatform CreateIOS() {
                 IFriendsPlatform value = null;
 #if UNITY_IOS
@@ -52,14 +53,14 @@ namespace RiseOn.Friends {
         public static IDisposable ObserveState(Action<FriendsState> callback) {
             return FriendsThread.Call<IDisposable>(() => { var observer = new Subscription(callback); observers.Add(observer); if (session == null) observer.Deliver(initial); else observer.Attach(session); return observer; });
         }
-        public static Task<Result<FriendPage>> LoadFriendsAsync(int count, FriendCursor next = null, bool forceReload = false, CancellationToken token = default) {
+        public static Task<FriendsResult<FriendPage>> LoadFriendsAsync(int count, FriendCursor next = null, bool forceReload = false, CancellationToken token = default) {
             return Run(() => session.Load(count, next, forceReload), token, "LoadFriends");
         }
-        public static Task<Result<FriendsState>> RequestFriendsAccessAsync(CancellationToken token = default) { return Run(() => session.RequestAccess(), token, "RequestFriendsAccess"); }
-        public static Task<Result<FriendPresentation>> ShowAddFriendAsync(AuthPlayer target = null, CancellationToken token = default) { return Run(() => session.Show(target), token, "ShowAddFriend"); }
-        private static Task<Result<T>> Run<T>(Func<Task<Result<T>>> action, CancellationToken token, string operation) {
-            return FriendsThread.Run(() => token.IsCancellationRequested ? Task.FromResult(new Result<T>(new FriendsError(FriendsCode.Canceled, operation, AuthSdk.State.Platform))) : session == null
-                ? Task.FromResult(new Result<T>(new FriendsError(FriendsCode.NotStarted, operation, AuthSdk.State.Platform, "Run FriendsSdk.Boot first.")))
+        public static Task<FriendsResult<FriendsState>> RequestFriendsAccessAsync(CancellationToken token = default) { return Run(() => session.RequestAccess(), token, "RequestFriendsAccess"); }
+        public static Task<FriendsResult<FriendPresentation>> ShowAddFriendAsync(AuthPlayer target = null, CancellationToken token = default) { return Run(() => session.Show(target), token, "ShowAddFriend"); }
+        private static Task<FriendsResult<T>> Run<T>(Func<Task<FriendsResult<T>>> action, CancellationToken token, string operation) {
+            return FriendsThread.Run(() => token.IsCancellationRequested ? Task.FromResult(new FriendsResult<T>(new FriendsError(FriendsCode.Canceled, operation, AuthSdk.State.Platform))) : session == null
+                ? Task.FromResult(new FriendsResult<T>(new FriendsError(FriendsCode.NotStarted, operation, AuthSdk.State.Platform, "Run FriendsSdk.Boot first.")))
                 : FriendsThread.Wait(action(), token, AuthSdk.State.Platform, operation));
         }
         internal static void PhotoError(long generation, FriendsError error) { session?.PhotoError(generation, error); }

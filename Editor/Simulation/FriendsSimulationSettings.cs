@@ -9,7 +9,7 @@ namespace RiseOn.Friends.Editor {
         [SerializeField] internal AuthPlatform platform = AuthPlatform.Android;
         [SerializeField] internal FriendsScenario scenario;
         [SerializeField] internal int count = 2;
-        [SerializeField] internal int sortingOrder = 30000;
+        [SerializeField] internal int sortingOrder = 30010;
         internal void Store() { Save(true); }
     }
 }

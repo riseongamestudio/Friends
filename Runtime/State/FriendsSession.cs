@@ -55,24 +55,25 @@ namespace RiseOn.Friends {
         }
         private bool Expired => platform.Platform is AuthPlatform.Android && refreshed.HasValue && now().Date >= refreshed.Value.Date.AddDays(30);
         private void Expire() { if (Expired) Invalidate(FriendsInvalidation.Expired); }
-        private Result<T> Fail<T>(FriendsCode code, string operation, string message = null) {
+        private FriendsResult<T> Fail<T>(FriendsCode code, string operation, string message = null) {
             var error = new FriendsError(code, operation, platform.Platform, message); Publish(State.Access, error); return new(error);
         }
-        private Result<T> NativeFailure<T>(FriendsError error) {
+        private FriendsResult<T> NativeFailure<T>(FriendsError error) {
             if (error.Code is FriendsCode.StaleSession) return new(error);
             var access = error.Code switch { FriendsCode.ConsentRequired => FriendsAccess.ConsentRequired, FriendsCode.Denied => FriendsAccess.Denied, FriendsCode.Restricted => FriendsAccess.Restricted, FriendsCode.Unsupported => FriendsAccess.Unsupported, _ => State.Access };
             Access(access, error); return new(error);
         }
         private async Task<FriendsError> Guard(string operation) {
+            if (platform.Platform is AuthPlatform.Unsupported) return new(FriendsCode.Unsupported, operation, platform.Platform);
             if (!signedIn || disposed) return new(FriendsCode.NotSignedIn, operation, platform.Platform);
             var generation = State.Generation;
             var valid = await validate(generation);
             if (disposed || !signedIn || State.Generation != generation) return new(FriendsCode.StaleSession, operation, platform.Platform);
-            if (valid != null) return new(valid.Code, operation, platform.Platform, valid.Message, valid.Domain, valid.NativeCode);
+            if (valid != null) return new(valid.Code, operation, platform.Platform, valid.Message, valid.VendorDomain, valid.VendorCode);
             if (platform.Platform != authPlatform) return new(FriendsCode.Configuration, operation, platform.Platform, "Friends and Auth must use the same platform.");
             return null;
         }
-        internal async Task<Result<FriendPage>> Load(int count, FriendCursor next, bool force) {
+        internal async Task<FriendsResult<FriendPage>> Load(int count, FriendCursor next, bool force) {
             const string operation = "LoadFriends";
             if (count <= 0 || (force && next != null)) return Fail<FriendPage>(FriendsCode.InvalidArgument, operation);
             if (busy) return Fail<FriendPage>(FriendsCode.Busy, operation);
@@ -117,7 +118,7 @@ namespace RiseOn.Friends {
             } catch (Exception error) { return NativeFailure<FriendPage>(new(FriendsCode.Configuration, operation, platform.Platform, error.Message, error.GetType().FullName)); }
             finally { busy = false; }
         }
-        internal async Task<Result<FriendsState>> RequestAccess() {
+        internal async Task<FriendsResult<FriendsState>> RequestAccess() {
             const string operation = "RequestFriendsAccess";
             if (busy) return Fail<FriendsState>(FriendsCode.Busy, operation);
             busy = true;
@@ -133,7 +134,7 @@ namespace RiseOn.Friends {
             } catch (Exception error) { return NativeFailure<FriendsState>(new(FriendsCode.Configuration, operation, platform.Platform, error.Message, error.GetType().FullName)); }
             finally { busy = false; }
         }
-        internal async Task<Result<FriendPresentation>> Show(AuthPlayer target) {
+        internal async Task<FriendsResult<FriendPresentation>> Show(AuthPlayer target) {
             const string operation = "ShowAddFriend";
             if (busy) return Fail<FriendPresentation>(FriendsCode.Busy, operation);
             busy = true;

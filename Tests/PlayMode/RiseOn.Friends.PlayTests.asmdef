@@ -3,7 +3,8 @@
   "rootNamespace": "RiseOn.Friends.PlayTests",
   "references": [
     "RiseOn.Friends",
-    "RiseOn.Auth"
+    "RiseOn.Auth",
+    "RiseOn.Bootstrapper"
   ],
   "includePlatforms": [],
   "defineConstraints": [

@@ -25,13 +25,13 @@ namespace RiseOn.Friends {
         [MonoPInvokeCallback(typeof(Completed))] private static void Complete(long id, string json) {
             FriendsThread.Post(() => { if (!pending.Remove(id, out var item)) return; var completion = item.completion; try { completion.TrySetResult(NativeReply.Parse(json)); } catch (Exception error) { completion.TrySetException(error); } });
         }
-        public async Task<Result<FriendsAccess>> CheckAccess(bool resume = false) {
+        public async Task<FriendsResult<FriendsAccess>> CheckAccess(bool resume = false) {
             var reply = await Call("check"); var error = reply.Error("CheckAccess", Platform); return error == null ? new((FriendsAccess)reply.access) : new(error);
         }
-        public async Task<Result<FriendsAccess>> RequestAccess() {
+        public async Task<FriendsResult<FriendsAccess>> RequestAccess() {
             var reply = await Call("request"); var error = reply.Error("RequestFriendsAccess", Platform); return error == null ? new((FriendsAccess)reply.access) : new(error);
         }
-        public async Task<Result<NativePage>> Load(int count, bool first, bool force) {
+        public async Task<FriendsResult<NativePage>> Load(int count, bool first, bool force) {
             var reply = await Call("load"); var error = reply.Error("LoadFriends", Platform); if (error != null) return new(error);
             var rows = new FriendRecord[reply.players?.Length ?? 0];
             for (var i = 0; i < rows.Length; i++) {
@@ -40,16 +40,16 @@ namespace RiseOn.Friends {
             }
             return new(new NativePage { players = rows, fresh = true });
 
-            static async Task<RiseOn.Auth.Result<AuthPhoto>> Photo(IOSFriends context, string id) {
+            static async Task<RiseOn.Auth.AuthResult<AuthPhoto>> Photo(IOSFriends context, string id) {
                 var generation = AuthSdk.State.Generation;
                 var reply = await context.Call("photo", id); var error = reply.Error("LoadPhoto", AuthPlatform.IOS);
                 if (error != null) FriendsSdk.PhotoError(generation, error);
-                return error == null ? RiseOn.Auth.Result<AuthPhoto>.Success(string.IsNullOrEmpty(reply.photo) ? null : new AuthPhoto(Convert.FromBase64String(reply.photo)))
-                    : RiseOn.Auth.Result<AuthPhoto>.Failure(new(AuthCode.PhotoFailed, "LoadPhoto", AuthPlatform.IOS, error.Message, error.Domain, error.NativeCode));
+                return error == null ? RiseOn.Auth.AuthResult<AuthPhoto>.Success(string.IsNullOrEmpty(reply.photo) ? null : new AuthPhoto(Convert.FromBase64String(reply.photo)))
+                    : RiseOn.Auth.AuthResult<AuthPhoto>.Failure(new(AuthCode.PhotoFailed, "LoadPhoto", AuthPlatform.IOS, error.Message, error.VendorDomain, error.VendorCode));
             }
         }
 
-        public async Task<Result<FriendPresentation>> Show(AuthPlayer target) {
+        public async Task<FriendsResult<FriendPresentation>> Show(AuthPlayer target) {
             var reply = await Call("show"); var error = reply.Error("ShowAddFriend", Platform); return error == null ? new((FriendPresentation)reply.presentation) : new(error);
         }
         public void Invalidate() { }

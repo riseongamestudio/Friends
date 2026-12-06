@@ -15,9 +15,13 @@ namespace RiseOn.Friends.Editor {
         public int callbackOrder => 10000;
         internal static List<SettingsIssue> Issues() {
             var issues = new List<SettingsIssue>();
-            if (string.IsNullOrWhiteSpace(FriendsSettings.Load()?.appliedReason)) issues.Add(new(BuildTarget.iOS, true, "Apply your game's localized reason before building iOS. Friends adds NSGKFriendListUsageDescription.", "Edit access reason", FriendsSettingsProvider.Open));
+            var loadedSettings = FriendsSettings.Load();
+            if (loadedSettings != null && AssetDatabase.Contains(loadedSettings) && AssetDatabase.GetAssetPath(loadedSettings) != "Assets/RiseOn/Friends/Resources/RiseOnFriendsSettings.asset")
+                issues.Add(SettingsIssue.Info("Move the settings asset in the Project window to Assets/RiseOn/Friends/Resources, keeping its .meta. Opening settings never moves assets.", "Select settings asset", () => EditorGUIUtility.PingObject(loadedSettings)));
+
+            if (string.IsNullOrWhiteSpace(FriendsSettings.Load()?.appliedReason)) issues.Add(SettingsIssue.Info("Before building iOS, choose " + FriendsActions.ApplyReason + " to save your game's localized reason. Friends adds NSGKFriendListUsageDescription.", "Edit access reason", FriendsSettingsProvider.Open));
             if (File.Exists(Export)) {
-                try { var value = Read(Export); if (value != null && value != FriendsSettings.Load()?.appliedReason) issues.Add(new(BuildTarget.iOS, true, "The exported Info.plist has a different friends reason. Preview and choose the source below.", "Review reason", FriendsSettingsProvider.Open)); }
+                try { var value = Read(Export); if (value != null && value != FriendsSettings.Load()?.appliedReason) issues.Add(new(BuildTarget.iOS, true, "The exported Info.plist has a different friends reason. Choose the export or the applied value on the Friends settings page.", "Review reason", FriendsSettingsProvider.Open)); }
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Xml.XmlException or InvalidOperationException) { issues.Add(new(BuildTarget.iOS, true, "Cannot inspect exported Info.plist: " + error.Message, "Review export", FriendsSettingsProvider.Open)); }
             }
             return issues;
@@ -25,7 +29,7 @@ namespace RiseOn.Friends.Editor {
         public void OnPreprocessBuild(BuildReport report) {
             if (report.summary.platform is BuildTarget.iOS) ValidateReason(FriendsSettings.Load()?.appliedReason);
         }
-        internal static void ValidateReason(string reason) { if (string.IsNullOrWhiteSpace(reason)) throw new BuildFailedException("RiseOn Friends: Apply a game-specific friends access reason in Project Settings > RiseOn > Friends."); }
+        internal static void ValidateReason(string reason) { if (string.IsNullOrWhiteSpace(reason)) throw new BuildFailedException("RiseOn Friends: Enter a game-specific friends access reason and choose " + FriendsActions.ApplyReason + " in Project Settings > RiseOn > Friends."); }
         public void OnPostprocessBuild(BuildReport report) {
             if (report.summary.platform is not BuildTarget.iOS) return;
             var path = Path.Combine(report.summary.outputPath, "Info.plist"); SessionState.SetString("RiseOn.Friends.Export", path);
@@ -50,6 +54,10 @@ namespace RiseOn.Friends.Editor {
             var document = XDocument.Load(path); var key = Entries(document).SingleOrDefault();
             if (key == null) document.Root.Element("dict").Add(new XElement("key", Key), new XElement("string", reason));
             else key.ElementsAfterSelf().First().Value = reason;
+            // Mono reads an absent DTD subset as empty; Apple rejects the serialized empty brackets.
+            var doctype = document.DocumentType;
+            if (doctype != null && string.IsNullOrEmpty(doctype.InternalSubset))
+                doctype.ReplaceWith(new XDocumentType(doctype.Name, doctype.PublicId, doctype.SystemId, null));
             // Serialize before opening the output so malformed XML never truncates the file.
             var text = document.ToString(); var temporary = path + ".friends-" + Guid.NewGuid().ToString("N");
             try { File.WriteAllText(temporary, text, new System.Text.UTF8Encoding(false)); File.Replace(temporary, path, null); }

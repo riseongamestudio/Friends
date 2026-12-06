@@ -18,15 +18,15 @@ namespace RiseOn.Friends {
             var values = new object[args.Length + 1]; Array.Copy(args, values, args.Length); values[args.Length] = new Callback(completed);
             bridge.Call(method, values); return completed.Task;
         }
-        public async Task<Result<FriendsAccess>> CheckAccess(bool resume = false) {
+        public async Task<FriendsResult<FriendsAccess>> CheckAccess(bool resume = false) {
             var reply = await Call("check", resume); var error = reply.Error("CheckAccess", Platform);
             return error == null ? new((FriendsAccess)reply.access) : new(error);
         }
-        public async Task<Result<FriendsAccess>> RequestAccess() {
+        public async Task<FriendsResult<FriendsAccess>> RequestAccess() {
             var reply = await Call("request"); var error = reply.Error("RequestFriendsAccess", Platform);
             return error == null ? new((FriendsAccess)reply.access) : new(error);
         }
-        public async Task<Result<NativePage>> Load(int count, bool first, bool force) {
+        public async Task<FriendsResult<NativePage>> Load(int count, bool first, bool force) {
             var reply = await Call("load", count, first, force); var error = reply.Error("LoadFriends", Platform);
             if (error != null) return new(error);
             var records = new FriendRecord[reply.players?.Length ?? 0];
@@ -36,7 +36,7 @@ namespace RiseOn.Friends {
             }
             return new(new NativePage { players = records, more = reply.more, fresh = reply.fresh });
         }
-        public async Task<Result<FriendPresentation>> Show(AuthPlayer target) {
+        public async Task<FriendsResult<FriendPresentation>> Show(AuthPlayer target) {
             var reply = await Call("show", target?.Id); var error = reply.Error("ShowAddFriend", Platform);
             return error == null ? new((FriendPresentation)reply.presentation) : new(error);
         }

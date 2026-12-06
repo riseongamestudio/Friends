@@ -4,6 +4,27 @@ Người tích hợp và người bảo trì đọc thay đổi theo [Keep a Cha
 
 ## [Unreleased]
 
+Version đề xuất cho người phát hành: **2.0.0** (major, đổi tên public result).
+
+### Thay đổi
+
+- Dev thấy **Apply access reason** trong nhóm Undo sau khi ghi reason; người kiểm xác nhận Undo/Redo phục hồi đúng giá trị.
+
+- Người bảo trì dùng FriendsActions làm nguồn tên thao tác cho nút, dialog, Undo và chỉ dẫn; người kiểm chạy contract checks để bắt tên rời rạc trên source và tài liệu toàn pack.
+
+- Dev mở trang với reason trống thấy gợi ý trung tính và **Apply access reason** bị khóa; lỗi đỏ chỉ hiện sau khi sửa field hoặc thử **Apply access reason**. Dev bấm **Apply access reason** thành công lấy lại reason từ asset khi quay lại, không giữ draft cũ.
+- Dev sửa reason rỗng/khoảng trắng thấy lỗi đỏ cạnh field; **Apply access reason** bị vô hiệu. Dev giữ draft không hợp lệ khi rời trang bằng Keep draft; lỗi ghi asset vẫn hiện và draft được giữ khi quay lại.
+
+- Dev xuất iOS với DTD plist hợp lệ cho Xcode; Friends giữ nguyên các key ngoài lý do truy cập bạn bè.
+- Game đổi `Result<T>` thành `FriendsResult<T>`.
+- Game dùng `Succeeded`, `Value`, `Error` cho kết quả và `VendorDomain`/`VendorCode` cho metadata lỗi native; game có thể using cả ba namespace social mà không cần alias.
+- Dev chọn tab trong dock mô phỏng chung, cuộn vùng điều khiển khi hẹp và bấm Bring controls forward để nâng dock; dev vẫn cấu hình Overlay order của pack.
+- Dev chạy startup qua BootStep; API trước startup trả lỗi rõ. Game trên desktop/WebGL nhận Unsupported, Boot báo NotApplicable và không gọi SDK native.
+- Dev cài Bootstrapper 3.0.0, Debug 3.0.0 và Utils 5.1.1; người phát hành chờ Debug 3.0.0 cùng đợt được served.
+- Dev cài Auth 2.0.0 cùng đợt; người phát hành chờ Auth được served trước package này.
+- Game đổi FriendsError.Domain/NativeCode thành VendorDomain/VendorCode. Dev chọn **Apply access reason** hoặc **Discard unapplied reason** cho reason draft khi rời trang; thao tác thay reason trong export có nút riêng.
+- Dev chuyển `Assets/Resources/RiseOnFriendsSettings.asset` sang `Assets/RiseOn/Friends/Resources/RiseOnFriendsSettings.asset` bằng Project window và giữ `.meta`; tool không tự chuyển asset.
+
 ## [1.0.0] - 2026-12-05
 
 ### Added
