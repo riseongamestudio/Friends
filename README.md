@@ -18,11 +18,11 @@ Lập trình viên game dùng `com.riseon.friends` để đọc danh sách bạn
 |---|---|---|---|
 | Unity | 6000.3 | Unity Hub | Editor, Android, iOS; desktop trả Unsupported |
 | Odin Inspector | License của project | Asset Store, bật `ODIN_INSPECTOR` | Gate mọi assembly và controls Editor |
-| `com.riseon.auth` | 2.0.0 | Registry RiseOn; file: khi chờ bản cùng đợt | Session và AuthPlayer |
-| `com.riseon.bootstrapper` | 3.0.0 | Registry RiseOn; file: khi chờ bản cùng đợt | BootStep và thứ tự khởi động |
-| `com.riseon.debug` | 3.0.0 | Registry RiseOn; file: khi chờ bản cùng đợt | Menu kiểm cho dev |
-| `com.riseon.utils` | 5.1.1 | Registry RiseOn; file: khi chờ bản cùng đợt | Controls Editor và CodeRename |
-| `com.google.play.games` | 2.3.0 | Registry RiseOn; file: khi chờ bản cùng đợt | Play Games v2 trên Android |
+| `com.riseon.auth` | 2.0.0 | Registry RiseOn | Session và AuthPlayer |
+| `com.riseon.bootstrapper` | 3.0.0 | Registry RiseOn | BootStep và thứ tự khởi động |
+| `com.riseon.debug` | 3.0.0 | Registry RiseOn | Menu kiểm cho dev |
+| `com.riseon.utils` | 5.1.1 | Registry RiseOn | Controls Editor và CodeRename |
+| `com.google.play.games` | 2.3.0 | Registry RiseOn | Play Games v2 trên Android |
 | `com.unity.modules.androidjni` | 1.0.0 | Module Unity | Module runtime của pack |
 | `com.unity.modules.uielements` | 1.0.0 | Module Unity | Module runtime của pack |
 | `com.unity.modules.unitywebrequesttexture` | 1.0.0 | Module Unity | Module runtime của pack |
@@ -43,7 +43,7 @@ Người tích hợp thêm các registry vào `Packages/manifest.json`; scope c�
     { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon", "com.google.play.games"] },
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
-  "dependencies": { "com.riseon.friends": "1.0.0" }
+  "dependencies": { "com.riseon.friends": "2.0.0" }
 }
 ```
 <!-- /riseon:self-install -->
@@ -52,7 +52,7 @@ Người phát triển dùng `file:D:/Unity/Projects/Friends` cho checkout local
 
 ## Tổng quan
 
-Dev dùng checkout này với API Friends 2.0.0 đề xuất trong CHANGELOG [Unreleased]; dev trỏ `file:` tới cả ba pack social và Debug cùng đợt cho tới khi các dependency đó được served. Người phát hành giữ version package hiện tại cho tới bước release.
+Dev cài Friends 2.0.0 và các dependency bằng version registry trong package.json. Dev nâng từ 1.0.0 đọc cách đổi public result và đường dẫn asset trong CHANGELOG.
 
 Game đọc `FriendsResult<T>.Succeeded`, `Value`, `Error`; game đọc lỗi native bằng `Code`, `Operation`, `Platform`, `Message`, `VendorDomain`, `VendorCode`.
 
@@ -121,7 +121,7 @@ Dev mở trang với reason trống thấy gợi ý trung tính; sau khi sửa f
 | [Runtime/State](Runtime/State/README.md) | Main thread, sticky state, invalidation và lỗi |
 | [Runtime/Platforms](Runtime/Platforms/README.md) | Native buffers/consent/UI và ownership ảnh |
 | [Editor](Editor/README.md) | **Preview reason changes** / **Apply access reason**, build validation, simulation |
-| [Generator~](https://github.com/riseongamestudio/Friends/blob/v1.0.0/Generator~/README.md) | Source/build/check analyzer |
+| [Generator~](https://github.com/riseongamestudio/Friends/blob/v2.0.0/Generator~/README.md) | Source/build/check analyzer |
 | Tests/Editor, Tests/PlayMode | Người kiểm chạy Unity Test Runner với package testable |
 
 Người nghiệm thu phân biệt tests Editor/compile với runtime native. Nhánh SignedIn, consent/revoke, ảnh, phân trang thực, compare/search/Messages cần tài khoản test/console/provisioning đúng game và thiết bị iOS thật; simulator không thay thế kiểm đó.

@@ -4,7 +4,9 @@ Người tích hợp và người bảo trì đọc thay đổi theo [Keep a Cha
 
 ## [Unreleased]
 
-Version đề xuất cho người phát hành: **2.0.0** (major, đổi tên public result).
+## [2.0.0] - 2026-12-06
+
+Người nâng từ 1.0.0 đổi tên public result theo hướng dẫn bên dưới (major 2.0.0).
 
 ### Thay đổi
 
@@ -20,8 +22,8 @@ Version đề xuất cho người phát hành: **2.0.0** (major, đổi tên pub
 - Game dùng `Succeeded`, `Value`, `Error` cho kết quả và `VendorDomain`/`VendorCode` cho metadata lỗi native; game có thể using cả ba namespace social mà không cần alias.
 - Dev chọn tab trong dock mô phỏng chung, cuộn vùng điều khiển khi hẹp và bấm Bring controls forward để nâng dock; dev vẫn cấu hình Overlay order của pack.
 - Dev chạy startup qua BootStep; API trước startup trả lỗi rõ. Game trên desktop/WebGL nhận Unsupported, Boot báo NotApplicable và không gọi SDK native.
-- Dev cài Bootstrapper 3.0.0, Debug 3.0.0 và Utils 5.1.1; người phát hành chờ Debug 3.0.0 cùng đợt được served.
-- Dev cài Auth 2.0.0 cùng đợt; người phát hành chờ Auth được served trước package này.
+- Dev cài Bootstrapper 3.0.0, Debug 3.0.0 và Utils 5.1.1.
+- Dev cài Auth 2.0.0 từ registry RiseOn.
 - Game đổi FriendsError.Domain/NativeCode thành VendorDomain/VendorCode. Dev chọn **Apply access reason** hoặc **Discard unapplied reason** cho reason draft khi rời trang; thao tác thay reason trong export có nút riêng.
 - Dev chuyển `Assets/Resources/RiseOnFriendsSettings.asset` sang `Assets/RiseOn/Friends/Resources/RiseOnFriendsSettings.asset` bằng Project window và giữ `.meta`; tool không tự chuyển asset.
 
