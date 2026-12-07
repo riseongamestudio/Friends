@@ -4,6 +4,8 @@ Người tích hợp và người bảo trì đọc thay đổi theo [Keep a Cha
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-07
+
 ### Thay đổi
 
 - Dev tích hợp cài `com.riseon.utils` tối thiểu 5.1.3 theo bản registry đã served.
