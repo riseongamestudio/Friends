@@ -4,6 +4,14 @@ Người tích hợp và người bảo trì đọc thay đổi theo [Keep a Cha
 
 ## [Unreleased]
 
+### Thay đổi
+
+- Dev tích hợp cài `com.riseon.utils` tối thiểu 5.1.3 theo bản registry đã served.
+
+- Dev tích hợp dùng các bản cùng đợt: `com.riseon.auth` 2.0.1.
+
+- Dev tích hợp cài `com.riseon.bootstrapper` 3.0.1 theo bảng dependency trong README.
+
 ## [2.0.0] - 2026-12-06
 
 Người nâng từ 1.0.0 đổi tên public result theo hướng dẫn bên dưới (major 2.0.0).
