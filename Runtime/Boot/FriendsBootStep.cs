@@ -7,11 +7,9 @@ using RiseOn.Bootstrapper;
 namespace RiseOn.Friends {
     internal enum FriendsStage { Prepare }
     internal sealed class FriendsBootStep : BootStep {
-        private readonly BootStepSettings defaults = Defaults();
-        internal static BootStepSettings Defaults() { var value = new BootStepSettings(); value.Stages.Add(new(nameof(FriendsStage.Prepare), "Preparing friends")); return value; }
+
         public override string Name => "Friends";
-        public override BootStepSettings Settings => FriendsSettings.Load()?.boot ?? defaults;
-        public override UnityEngine.Object SettingsOwner => FriendsSettings.Load();
+        public override BootStepSettings CreateDefaults() { var value = new BootStepSettings(); value.Stages.Add(new(nameof(FriendsStage.Prepare), "Preparing friends")); return value; }
         public override void Declare(BootDeclaration declaration) { declaration.Requires(AuthSdk.Boot); declaration.Stages<FriendsStage>(); }
         public override Task<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
             if (token.IsCancellationRequested) return Task.FromResult(BootResult.Canceled("Friends boot canceled"));

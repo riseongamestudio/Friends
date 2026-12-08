@@ -18,10 +18,10 @@ Lập trình viên game dùng `com.riseon.friends` để đọc danh sách bạn
 |---|---|---|---|
 | Unity | 6000.3 | Unity Hub | Editor, Android, iOS; desktop trả Unsupported |
 | Odin Inspector | License của project | Asset Store, bật `ODIN_INSPECTOR` | Gate mọi assembly và controls Editor |
-| `com.riseon.auth` | 2.0.1 | Registry RiseOn | Session và AuthPlayer |
-| `com.riseon.bootstrapper` | 3.0.1 | Registry RiseOn | BootStep và thứ tự khởi động |
-| `com.riseon.debug` | 3.0.0 | Registry RiseOn | Menu kiểm cho dev |
-| `com.riseon.utils` | 5.1.3 | Registry RiseOn | Controls Editor và CodeRename |
+| `com.riseon.auth` | 3.0.0 | Registry RiseOn | Session và AuthPlayer |
+| `com.riseon.bootstrapper` | 4.0.0 | Registry RiseOn | BootStep và thứ tự khởi động |
+| `com.riseon.debug` | 3.0.1 | Registry RiseOn | Menu kiểm cho dev |
+| `com.riseon.utils` | 6.0.0 | Registry RiseOn | Controls Editor và CodeRename |
 | `com.google.play.games` | 2.3.0 | Registry RiseOn | Play Games v2 trên Android |
 | `com.unity.modules.androidjni` | 1.0.0 | Module Unity | Module runtime của pack |
 | `com.unity.modules.uielements` | 1.0.0 | Module Unity | Module runtime của pack |
@@ -43,7 +43,7 @@ Người tích hợp thêm các registry vào `Packages/manifest.json`; scope c�
     { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon", "com.google.play.games"] },
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
-  "dependencies": { "com.riseon.friends": "2.0.1" }
+  "dependencies": { "com.riseon.friends": "3.0.0" }
 }
 ```
 <!-- /riseon:self-install -->
@@ -131,6 +131,12 @@ Người bảo trì đối chiếu [PlayersClient](https://developers.google.com
 ## Lịch sử thay đổi
 
 Người nâng cấp đọc [CHANGELOG](CHANGELOG.md).
+
+## Profile khởi động
+
+Dev cấu hình bật/tắt, chặn/nền, predecessor, weight, text, action lỗi và ngưỡng chậm trong **Project Settings > RiseOn > Bootstrapper**, theo từng profile. Pack chỉ khai `CreateDefaults()` và dependency bắt buộc; settings nghiệp vụ vẫn thuộc pack này.
+
+Auto mặc định kích hoạt boot một lần từ scene đầu tiên (scene chưa gán dùng Default). Dev muốn kích hoạt chủ động tắt Auto và gọi `BootSdk.Start(BootProfiles.Gameplay)` sau khi sinh key profile tr?n trang Bootstrapper; hàm trả ngay cùng `BootRun` khi gọi lại cùng profile. Dev `await BootSdk.Completed` để chờ bước chặn hoặc gọi `WhenReady()` trên BootStep tương ứng của pack để đọc kết quả bước. Chờ trước kích hoạt hoặc bước bị tắt báo lỗi rõ; profile khác sau kích hoạt bị từ chối. Dev đọc Snapshot/Report để xem cả bước nền.
 
 ## Giấy phép
 
