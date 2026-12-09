@@ -18,7 +18,7 @@ Lập trình viên game dùng `com.riseon.friends` để đọc danh sách bạn
 |---|---|---|---|
 | Unity | 6000.3 | Unity Hub | Editor, Android, iOS; desktop trả Unsupported |
 | Odin Inspector | License của project | Asset Store, bật `ODIN_INSPECTOR` | Gate mọi assembly và controls Editor |
-| `com.riseon.auth` | 3.0.0 | Registry RiseOn | Session và AuthPlayer |
+| `com.riseon.auth` | 3.0.1 | Registry RiseOn | Session và AuthPlayer |
 | `com.riseon.bootstrapper` | 4.0.0 | Registry RiseOn | BootStep và thứ tự khởi động |
 | `com.riseon.debug` | 3.0.1 | Registry RiseOn | Menu kiểm cho dev |
 | `com.riseon.utils` | 6.0.0 | Registry RiseOn | Controls Editor và CodeRename |
@@ -43,7 +43,7 @@ Người tích hợp thêm các registry vào `Packages/manifest.json`; scope c�
     { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon", "com.google.play.games"] },
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
-  "dependencies": { "com.riseon.friends": "3.0.0" }
+  "dependencies": { "com.riseon.friends": "3.0.1" }
 }
 ```
 <!-- /riseon:self-install -->
